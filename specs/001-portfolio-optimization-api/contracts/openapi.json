@@ -1,0 +1,336 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Portfolio Optimizer",
+    "version": "0.0.1",
+    "description": "Estimaciones con retornos históricos para una evaluación técnica. Los resultados no garantizan rendimientos futuros."
+  },
+  "security": [],
+  "paths": {
+    "/optimize-portfolio": {
+      "post": {
+        "operationId": "optimizePortfolio",
+        "summary": "Optimizar una cartera",
+        "description": "Maximiza el retorno esperado bajo los topes de volatilidad anualizada y peso por activo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "risk_level",
+                  "max_weight"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "CSV UTF-8. Fechas ISO en la primera columna y retornos diarios decimales por activo."
+                  },
+                  "risk_level": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Volatilidad anualizada máxima en decimal. 0.15 equivale a 15 %."
+                  },
+                  "max_weight": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1,
+                    "description": "Tope uniforme de peso por activo."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Optimización verificada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizationResult"
+                },
+                "example": {
+                  "optimal_portfolio": {
+                    "ASSET_A": 0.5,
+                    "ASSET_B": 0.5
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Campos faltantes, repetidos o parámetros inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalid_parameters": {
+                    "value": {
+                      "error": {
+                        "code": "invalid_parameters",
+                        "message": "Campos faltantes, repetidos o parámetros inválidos."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "CSV malformado, encabezado o fecha inválidos. Número malformado, ausente fuera de la excepción o no finito. Menos de dos activos o menos de dos observaciones válidas. Fecha repetida. Identificador de activo repetido. Tope válido que impide la inversión total o una cartera dentro del límite de riesgo. Cantidad de filas o activos excedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalid_csv": {
+                    "value": {
+                      "error": {
+                        "code": "invalid_csv",
+                        "message": "CSV malformado, encabezado o fecha inválidos."
+                      }
+                    }
+                  },
+                  "invalid_numeric_data": {
+                    "value": {
+                      "error": {
+                        "code": "invalid_numeric_data",
+                        "message": "Número malformado, ausente fuera de la excepción o no finito."
+                      }
+                    }
+                  },
+                  "insufficient_data": {
+                    "value": {
+                      "error": {
+                        "code": "insufficient_data",
+                        "message": "Menos de dos activos o menos de dos observaciones válidas."
+                      }
+                    }
+                  },
+                  "duplicate_observation": {
+                    "value": {
+                      "error": {
+                        "code": "duplicate_observation",
+                        "message": "Fecha repetida."
+                      }
+                    }
+                  },
+                  "duplicate_asset": {
+                    "value": {
+                      "error": {
+                        "code": "duplicate_asset",
+                        "message": "Identificador de activo repetido."
+                      }
+                    }
+                  },
+                  "infeasible_constraints": {
+                    "value": {
+                      "error": {
+                        "code": "infeasible_constraints",
+                        "message": "Tope válido que impide la inversión total o una cartera dentro del límite de riesgo."
+                      }
+                    }
+                  },
+                  "resource_limit_exceeded": {
+                    "value": {
+                      "error": {
+                        "code": "resource_limit_exceeded",
+                        "message": "Cantidad de filas o activos excedida."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipo de solicitud o archivo no admitido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "unsupported_format": {
+                    "value": {
+                      "error": {
+                        "code": "unsupported_format",
+                        "message": "Tipo de solicitud o archivo no admitido."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Tamaño de solicitud o archivo excedido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "resource_limit_exceeded": {
+                    "value": {
+                      "error": {
+                        "code": "resource_limit_exceeded",
+                        "message": "Tamaño de solicitud o archivo excedido."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Presupuesto de ejecución agotado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "resource_limit_exceeded": {
+                    "value": {
+                      "error": {
+                        "code": "resource_limit_exceeded",
+                        "message": "Presupuesto de ejecución agotado."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Optimización o validación numérica fallida. Error interno inesperado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "optimization_failed": {
+                    "value": {
+                      "error": {
+                        "code": "optimization_failed",
+                        "message": "Optimización o validación numérica fallida."
+                      }
+                    }
+                  },
+                  "internal_error": {
+                    "value": {
+                      "error": {
+                        "code": "internal_error",
+                        "message": "Error interno inesperado."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Comprobar la salud del servicio",
+        "responses": {
+          "200": {
+            "description": "Servicio disponible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "ok"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "example": {
+                  "status": "ok"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "OptimizationResult": {
+        "type": "object",
+        "required": [
+          "optimal_portfolio"
+        ],
+        "properties": {
+          "optimal_portfolio": {
+            "type": "object",
+            "minProperties": 2,
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Pesos decimales por activo. Se incluyen pesos cero y se aplican tolerancias numéricas."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "duplicate_asset",
+                  "duplicate_observation",
+                  "infeasible_constraints",
+                  "insufficient_data",
+                  "internal_error",
+                  "invalid_csv",
+                  "invalid_numeric_data",
+                  "invalid_parameters",
+                  "optimization_failed",
+                  "resource_limit_exceeded",
+                  "unsupported_format"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "Mensaje en español."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

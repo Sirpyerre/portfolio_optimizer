@@ -1,6 +1,6 @@
 <!-- SPECKIT START -->
-For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
+Para el contexto técnico, la estructura y los comandos, consulte el
+[plan de implementación](specs/001-portfolio-optimization-api/plan.md).
 <!-- SPECKIT END -->
 
 ## Constitución del proyecto
