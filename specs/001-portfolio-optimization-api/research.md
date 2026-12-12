@@ -185,3 +185,11 @@ aviso particular. El lock completo, las herramientas de desarrollo y la imagen
 deben verificarse y aprobarse al preparar la implementación.
 [Avisos de Starlette](https://github.com/Kludex/starlette/security/advisories).
 [Aviso de python-multipart](https://github.com/Kludex/python-multipart/security/advisories/GHSA-pp6c-gr5w-3c5g).
+
+## Aprobación del propietario
+
+El 2026-12-12 el propietario aprobó explícitamente D-01–D-05 en la conversación
+de implementación de US-001 y US-002. La aprobación incluye formulación,
+tolerancias, arquitectura, dependencias mayores y controles de seguridad y
+ejecución. El resultado de las pruebas, auditorías y mediciones se verificará
+por separado.

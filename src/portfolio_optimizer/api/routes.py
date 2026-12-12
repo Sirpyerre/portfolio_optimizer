@@ -1,0 +1,72 @@
+import asyncio
+from typing import Any
+
+from fastapi import APIRouter, Request
+
+from portfolio_optimizer.api.multipart import receive_upload
+from portfolio_optimizer.api.schemas import ErrorResponse, OptimizationResult
+from portfolio_optimizer.application.errors import resource_limit
+from portfolio_optimizer.application.validation import parse_parameters
+from portfolio_optimizer.infrastructure.config import Settings
+from portfolio_optimizer.infrastructure.execution import run_optimization
+
+router = APIRouter()
+ERRORS: dict[int | str, dict[str, Any]] = {
+    400: {"model": ErrorResponse, "description": "Parámetros inválidos."},
+    413: {"model": ErrorResponse, "description": "Tamaño de carga excedido."},
+    415: {"model": ErrorResponse, "description": "Formato no admitido."},
+    422: {"model": ErrorResponse, "description": "Datos inválidos o restricciones inviables."},
+    500: {"model": ErrorResponse, "description": "Fallo de optimización o error interno."},
+    503: {"model": ErrorResponse, "description": "Capacidad o plazo de ejecución excedido."},
+}
+
+
+@router.post(
+    "/optimize-portfolio",
+    operation_id="optimizePortfolio",
+    summary="Optimizar una cartera",
+    response_model=OptimizationResult,
+    responses=ERRORS,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "multipart/form-data": {
+                    "schema": {
+                        "type": "object",
+                        "required": ["file", "risk_level", "max_weight"],
+                        "additionalProperties": False,
+                        "properties": {
+                            "file": {
+                                "type": "string",
+                                "format": "binary",
+                                "description": "CSV de retornos diarios decimales.",
+                            },
+                            "risk_level": {
+                                "type": "number",
+                                "minimum": 0,
+                                "description": "Volatilidad anualizada máxima en decimal.",
+                            },
+                            "max_weight": {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "maximum": 1,
+                                "description": "Peso máximo por activo.",
+                            },
+                        },
+                    },
+                }
+            },
+        }
+    },
+)
+async def optimize_portfolio(request: Request) -> OptimizationResult:
+    settings: Settings = request.app.state.settings
+    slot: asyncio.Lock = request.app.state.slot
+    if slot.locked():
+        raise resource_limit(503)
+    async with slot:
+        upload = await receive_upload(request, settings)
+        parse_parameters(upload.risk, upload.cap)
+        weights = await run_optimization(upload.file, upload.risk, upload.cap, settings)
+    return OptimizationResult(optimal_portfolio=weights)

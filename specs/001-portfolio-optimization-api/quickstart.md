@@ -1,8 +1,8 @@
 # Guía de validación — API de optimización de carteras
 
-Estos comandos describen la revisión implementada que se preparará a partir del
-plan. Requisitos locales: Python 3.14, uv y curl. Ejecutar desde la raíz del
-proyecto una vez disponibles el paquete y el lockfile.
+El flujo local de optimización requiere Python 3.14.11, uv y curl. Ejecute los
+comandos desde la raíz del proyecto. Las comprobaciones de salud, documentación
+pública y despliegue corresponden a US-007.
 
 ```bash
 uv sync --locked
@@ -10,34 +10,39 @@ uv run --locked ruff format --check .
 uv run --locked ruff check .
 uv run --locked mypy src
 uv run --locked coverage run --branch -m pytest
+uv run --locked coverage combine
 uv run --locked coverage report --show-missing
+uv run --locked coverage json -o coverage.json
+uv run --locked python scripts/check_critical_coverage.py coverage.json
 uv run --locked uvicorn portfolio_optimizer.api.main:app --host 127.0.0.1 --port 8000
 ```
 
 El informe local facilita la inspección. CI aplica el mínimo de 80 % de líneas
 a cada grupo del [plan](plan.md) y publica ramas. La suite utiliza datos locales.
-Para probar el flujo manual, crear un archivo de prueba temporal `returns.csv`
-a partir del caso CSV de dos activos de la [especificación](spec.md#caso-de-referencia-para-el-contrato).
+Para el flujo manual, use `tests/fixtures/two_asset_returns.csv`, que reproduce
+el ejemplo de la especificación. Para comprobar 12 activos en local, use
+`tests/fixtures/assessment_like_returns.csv` con los parámetros de evaluación.
+Mantenga el CSV completo de la evaluación fuera del repositorio y proporcione
+su ruta local al ejecutar la comprobación externa.
 
 ```bash
-curl -fsS http://127.0.0.1:8000/health
 curl -fsS http://127.0.0.1:8000/optimize-portfolio \
-  -F 'file=@returns.csv;type=text/csv' \
+  -F 'file=@tests/fixtures/two_asset_returns.csv;type=text/csv' \
   -F 'risk_level=0' -F 'max_weight=0.60'
 curl -isS http://127.0.0.1:8000/optimize-portfolio \
-  -F 'file=@returns.csv;type=text/csv' \
+  -F 'file=@tests/fixtures/two_asset_returns.csv;type=text/csv' \
   -F 'risk_level=1.0' -F 'max_weight=0.15'
 ```
 
-- Salud devuelve HTTP 200 y `{"status":"ok"}`. El caso válido devuelve únicamente `optimal_portfolio` con 0.5 por activo.
+- El caso válido devuelve HTTP 200 y únicamente `optimal_portfolio` con 0.5 por activo.
   Como comprobación independiente con el CSV, el retorno es 0.252 y la
   volatilidad es cero dentro de las tolerancias.
-- El tercer comando devuelve HTTP 422 y `infeasible_constraints`. Probar además
+- La segunda solicitud devuelve HTTP 422 y `infeasible_constraints`. Probar además
   una fila inicial con `NaN`, que debe devolver `invalid_numeric_data`.
 - Use también los ejemplos de límite activo e inviabilidad por riesgo de
   [D-02](research.md#d-02--maximización-de-retorno-con-límite-de-volatilidad).
   Recalcule la volatilidad con el CSV y los pesos de la respuesta.
-- En `/docs`, ejecutar el caso válido con teclado y cotejar campos, estados y
+- En la validación de US-007, ejecutar en `/docs` el caso válido con teclado y cotejar campos, estados y
   mensajes con el [contrato](contracts/openapi.json). Verificar la correspondencia
   entre el esquema expuesto por el servicio y el contrato versionado.
 - Ejecutar la carga y las pruebas de límites de D-04/D-05 en el contenedor.

@@ -1,0 +1,14 @@
+.git/
+.agents/
+.claude/
+.specify/
+.venv/
+**/__pycache__/
+.*_cache/
+.coverage*
+htmlcov/
+build/
+dist/
+.env*
+*.csv
+tests/

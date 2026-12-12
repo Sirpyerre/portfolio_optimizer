@@ -45,7 +45,7 @@ implementación son condiciones de sus respectivas etapas.
 | VIII | Aplicable a OpenAPI | Operación por teclado, estados de prueba, etiquetas y errores en español. Dashboard fuera de alcance. | Ninguna |
 | IX | Cubierto | Documentación en español y nombres técnicos de contrato en inglés. | Ninguna |
 | X | Cubierto | Quickstart, imagen versionada, configuración externa, salud y verificación HTTPS. | Ninguna |
-| XI | Pendiente de aprobación humana | Registrar revisión del propietario sobre fórmulas, arquitectura, seguridad y dependencias mayores antes de incorporar decisiones. | Ninguna |
+| XI | Aprobación del diseño registrada en investigación | Registrar revisión del propietario sobre fórmulas, arquitectura, seguridad y dependencias mayores antes de incorporar decisiones. | Ninguna |
 | XII | Cubierto | Incrementos trazados a SC-001–SC-010. Dashboard en especificación posterior. | Ninguna |
 
 ### Cobertura crítica
