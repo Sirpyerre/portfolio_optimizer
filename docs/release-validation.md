@@ -53,19 +53,33 @@ Trivy 0.77.0 bloqueó la imagen Debian Bookworm. Detectó 26 hallazgos altos
 y 2 críticos, incluidos casos sin corrección publicada. Entre los hallazgos están
 `CVE-2023-45853` en `zlib1g` y `CVE-2025-47273` en `setuptools` del
 sistema base. La auditoría del lockfile y el escaneo de la imagen cubren
-superficies distintas. El bloqueo sigue vigente hasta verificar una imagen
-que cumpla la política o registrar una excepción constitucional aprobada.
+superficies distintas.
 
 La comparación con una imagen temporal basada en Debian Trixie 13.8 y
 Python 3.14.11 también falló. Con la misma base de datos y política de Trivy
-se detectaron 48 hallazgos altos y ninguno crítico. La imagen temporal no
-se adoptó como candidata. [Selección de severidad en Trivy](https://trivy.dev/docs/v0.77/guide/scanner/vulnerability/#severity-selection).
+se detectaron 48 hallazgos altos y ninguno crítico. La imagen temporal se descartó. [Selección de severidad en Trivy](https://trivy.dev/docs/v0.77/guide/scanner/vulnerability/#severity-selection).
+
+La candidata actual usa Wolfi fijada por digest y el paquete Python 3.14.11
+fijado por versión. La instalación de la aplicación conserva `uv.lock` y la
+ejecución como UID 65532. El registro de Wolfi resuelve las dependencias del
+sistema durante la compilación. Se conserva el bloqueo de Trivy para
+hallazgos altos y críticos.
+
+La imagen Linux amd64 con manifiesto
+`sha256:9880ddf53faad9238683a5e0675828ddeb81cf709996f0cf856673020b4e7023`
+pasó el escaneo local de Trivy 0.77.0 el 14 de diciembre de 2026, con cero
+hallazgos altos o críticos en Wolfi y Python. También pasó el benchmark de
+la API con 1 CPU y 512 MiB en Docker Desktop. En 20
+solicitudes calientes obtuvo un p95 de 0,89 s, un pico de 180,29 MiB con
+la carga límite y los rechazos esperados HTTP 413 y 422. Los resultados
+corresponden al presupuesto de la API con 1 CPU. Queda por confirmar
+el resultado de GitHub Actions para el commit candidato.
+[Documentación de Wolfi](https://www.chainguard.dev/docs/open-source/wolfi).
 
 ## Condiciones pendientes de publicación
 
-- Git carece de remoto y de etiqueta `v0.0.1`. `gh auth status` no encontró
-  una sesión autenticada. La validación de CI se ejecutó localmente y queda
-  por confirmar en GitHub para el commit candidato.
+- El remoto de GitHub está configurado. La aprobación de la etiqueta de
+  publicación y la verificación del commit candidato siguen pendientes.
 - El proyecto y el entorno `production` de Cloud Run y sus permisos siguen
   sin verificarse. Los valores e identidades necesarios están en la
   [guía de despliegue](deployment.md).
