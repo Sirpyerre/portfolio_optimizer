@@ -107,7 +107,9 @@ def test_unexpected_error_has_safe_body(monkeypatch, caplog) -> None:
     async def crash(*args, **kwargs):
         raise RuntimeError("private-worker-detail")
 
-    monkeypatch.setattr("portfolio_optimizer.api.routes.run_optimization", crash)
+    monkeypatch.setattr(
+        "portfolio_optimizer.infrastructure.execution.OptimizationWorker.run", crash
+    )
     with TestClient(create_app(), raise_server_exceptions=False) as client:
         response = client.post(
             "/optimize-portfolio",

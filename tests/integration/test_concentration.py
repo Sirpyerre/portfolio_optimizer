@@ -2,15 +2,16 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from portfolio_optimizer.api import routes
 from portfolio_optimizer.application.optimize import optimize_csv
+from portfolio_optimizer.infrastructure.execution import OptimizationWorker
 
 
 def test_infeasible_cap_rejected_before_solver(client: TestClient, monkeypatch) -> None:
-    async def run_locally(data, risk, cap, settings):
+    async def run_locally(self, data, risk, cap):
+        settings = self.settings
         return optimize_csv(data, risk, cap, settings.max_rows, settings.max_assets, 1)
 
-    monkeypatch.setattr(routes, "run_optimization", run_locally)
+    monkeypatch.setattr(OptimizationWorker, "run", run_locally)
     with patch("portfolio_optimizer.application.optimize.optimize") as solver:
         response = client.post(
             "/optimize-portfolio",

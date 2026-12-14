@@ -8,7 +8,7 @@ from portfolio_optimizer.api.schemas import ErrorResponse, HealthResponse, Optim
 from portfolio_optimizer.application.errors import resource_limit
 from portfolio_optimizer.application.validation import parse_parameters
 from portfolio_optimizer.infrastructure.config import Settings
-from portfolio_optimizer.infrastructure.execution import run_optimization
+from portfolio_optimizer.infrastructure.execution import OptimizationWorker
 
 router = APIRouter()
 ERRORS: dict[int | str, dict[str, Any]] = {
@@ -80,7 +80,8 @@ async def optimize_portfolio(request: Request) -> OptimizationResult:
     async with slot:
         upload = await receive_upload(request, settings)
         parse_parameters(upload.risk, upload.cap)
-        weights = await run_optimization(upload.file, upload.risk, upload.cap, settings)
+        worker: OptimizationWorker = request.app.state.worker
+        weights = await worker.run(upload.file, upload.risk, upload.cap)
     return OptimizationResult(optimal_portfolio=weights)
 
 

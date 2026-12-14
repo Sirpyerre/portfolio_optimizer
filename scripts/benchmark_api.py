@@ -73,9 +73,20 @@ def wait_until_ready(url: str, timeout: int = 30) -> None:
 
 
 def expected_allocation(
-    url: str, body: bytes, assets: int, identifiers: set[str] | None = None
-) -> float:
+    url: str,
+    body: bytes,
+    assets: int,
+    identifiers: set[str] | None = None,
+    *,
+    allow_resource_limit: bool = False,
+) -> tuple[int, float]:
     status, payload, seconds = optimize(url, body)
+    if (
+        allow_resource_limit
+        and status == 503
+        and payload.get("error", {}).get("code") == "resource_limit_exceeded"
+    ):
+        return status, seconds
     if status != 200 or set(payload) != {"optimal_portfolio"}:
         raise RuntimeError(f"Expected a portfolio response, received HTTP {status}: {payload}")
     weights = payload["optimal_portfolio"]
@@ -85,10 +96,10 @@ def expected_allocation(
         or not math.isclose(sum(weights.values()), 1, rel_tol=0, abs_tol=1e-9)
     ):
         raise RuntimeError("Invalid portfolio weights")
-    return seconds
+    return status, seconds
 
 
-def run(image: str, dashboard: bool = False) -> bool:
+def run(image: str, dashboard: bool = False, platform: str = "linux/amd64") -> bool:
     cpu_limit = "0.1" if dashboard else "1"
     samples = 30 if dashboard else SAMPLES
     warmups = 3 if dashboard else 1
@@ -97,7 +108,7 @@ def run(image: str, dashboard: bool = False) -> bool:
         "--detach",
         "--rm",
         "--platform",
-        "linux/amd64",
+        platform,
         "--cpus",
         cpu_limit,
         "--memory",
@@ -122,14 +133,17 @@ def run(image: str, dashboard: bool = False) -> bool:
         identifiers = set(sample.decode().splitlines()[0].split(",")[1:])
         reference = form_body(sample)
         largest = form_body(csv_sample(64, 10_000))
-        for _ in range(warmups):
+        _, first_request = expected_allocation(url, reference, 12, identifiers)
+        for _ in range(warmups - 1):
             expected_allocation(url, reference, 12, identifiers)
         timings = sorted(
-            expected_allocation(url, reference, 12, identifiers) for _ in range(samples)
+            expected_allocation(url, reference, 12, identifiers)[1] for _ in range(samples)
         )
         p95 = timings[math.ceil(0.95 * SAMPLES) - 1]
         warm_peak = int(docker("exec", container, "cat", "/sys/fs/cgroup/memory.peak"))
-        boundary_seconds = expected_allocation(url, largest, 64)
+        boundary_status, boundary_seconds = expected_allocation(
+            url, largest, 64, allow_resource_limit=dashboard
+        )
         peak = int(docker("exec", container, "cat", "/sys/fs/cgroup/memory.peak"))
         file_status, file_error, _ = optimize(url, form_body(b"0" * (4 * MIB + 1)))
         rows_status, rows_error, _ = optimize(url, form_body(csv_sample(12, 10_001)))
@@ -141,18 +155,21 @@ def run(image: str, dashboard: bool = False) -> bool:
             and rows_status == 422
             and file_error["error"]["code"] == rows_error["error"]["code"] == expected_error
         )
-        recovery_seconds = expected_allocation(url, reference, 12, identifiers)
+        _, recovery_seconds = expected_allocation(url, reference, 12, identifiers)
         print(
             json.dumps(
                 {
                     "image_id": docker("inspect", container, "--format", "{{.Image}}"),
                     "cpu_limit": cpu_limit,
+                    "platform": platform,
                     "warm_requests": samples,
+                    "first_request_seconds": first_request,
                     "recovery_seconds": recovery_seconds,
                     "p95_seconds": p95,
                     "warm_peak_mib": warm_peak / MIB,
                     "boundary_body_bytes": len(largest),
                     "boundary_seconds": boundary_seconds,
+                    "boundary_status": boundary_status,
                     "peak_mib": peak / MIB,
                     "oversized_file_status": file_status,
                     "excess_rows_status": rows_status,
@@ -170,5 +187,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--image", default="portfolio-optimizer:local")
     parser.add_argument("--dashboard", action="store_true")
+    parser.add_argument("--platform", default="linux/amd64")
     args = parser.parse_args()
-    raise SystemExit(0 if run(args.image, args.dashboard) else 1)
+    raise SystemExit(0 if run(args.image, args.dashboard, args.platform) else 1)

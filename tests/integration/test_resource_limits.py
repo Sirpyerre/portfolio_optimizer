@@ -77,7 +77,7 @@ def test_timeout_reaps_worker_and_releases_slot(monkeypatch, spawn_delay: float)
         return worker
 
     monkeypatch.setattr(execution.asyncio, "create_subprocess_exec", slow_spawn)
-    with TestClient(create_app(Settings(work_timeout=0.05))) as client:
+    with TestClient(create_app(Settings(work_timeout=0.05, worker_startup_timeout=0.05))) as client:
         response = client.post(
             "/optimize-portfolio", files={"file": ("returns.csv", CSV)}, data=FORM
         )
@@ -86,3 +86,49 @@ def test_timeout_reaps_worker_and_releases_slot(monkeypatch, spawn_delay: float)
         assert workers[0].returncode is not None
         rejected = client.post("/optimize-portfolio", json={})
         assert rejected.status_code == 415
+
+
+def test_worker_is_reused_and_reaped_on_shutdown(monkeypatch) -> None:
+    spawn = asyncio.create_subprocess_exec
+    workers = []
+
+    async def track_spawn(*args, **kwargs):
+        worker = await spawn(*args, **kwargs)
+        workers.append(worker)
+        return worker
+
+    monkeypatch.setattr(execution.asyncio, "create_subprocess_exec", track_spawn)
+    with TestClient(create_app()) as client:
+        for _ in range(2):
+            response = client.post(
+                "/optimize-portfolio", files={"file": ("returns.csv", CSV)}, data=FORM
+            )
+            assert response.status_code == 200
+        assert len(workers) == 1
+        assert workers[0].returncode is None
+    assert workers[0].returncode is not None
+
+
+def test_work_timeout_reaps_initialized_worker(monkeypatch) -> None:
+    spawn = asyncio.create_subprocess_exec
+    workers = []
+
+    async def slow_work(*args, **kwargs):
+        worker = await spawn(
+            sys.executable,
+            "-c",
+            "import time; print('ready', flush=True); input(); time.sleep(30)",
+            **kwargs,
+        )
+        workers.append(worker)
+        return worker
+
+    monkeypatch.setattr(execution.asyncio, "create_subprocess_exec", slow_work)
+    with TestClient(create_app(Settings(work_timeout=0.05))) as client:
+        for _ in range(2):
+            response = client.post(
+                "/optimize-portfolio", files={"file": ("returns.csv", CSV)}, data=FORM
+            )
+            assert response.status_code == 503
+            assert workers[-1].returncode is not None
+        assert len(workers) == 2

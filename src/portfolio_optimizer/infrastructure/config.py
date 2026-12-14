@@ -14,6 +14,7 @@ class Settings:
     work_timeout: float = 5
     port: int = 8000
     cors_allowed_origins: tuple[str, ...] = ()
+    worker_startup_timeout: float = 25
 
     def __post_init__(self) -> None:
         if (
@@ -22,7 +23,8 @@ class Settings:
             or self.max_assets < 2
             or not 1 <= self.port <= 65535
             or not all(
-                math.isfinite(t) and t > 0 for t in (self.receive_timeout, self.work_timeout)
+                math.isfinite(t) and t > 0
+                for t in (self.receive_timeout, self.work_timeout, self.worker_startup_timeout)
             )
         ):
             raise ValueError("Invalid service configuration")
@@ -49,6 +51,9 @@ class Settings:
             max_assets=int(os.getenv("MAX_ASSETS", defaults.max_assets)),
             receive_timeout=float(os.getenv("RECEIVE_TIMEOUT_SECONDS", defaults.receive_timeout)),
             work_timeout=float(os.getenv("WORK_TIMEOUT_SECONDS", defaults.work_timeout)),
+            worker_startup_timeout=float(
+                os.getenv("WORKER_STARTUP_TIMEOUT_SECONDS", defaults.worker_startup_timeout)
+            ),
             port=int(os.getenv("PORT", defaults.port)),
             cors_allowed_origins=tuple(
                 origin.strip()

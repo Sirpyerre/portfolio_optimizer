@@ -41,8 +41,13 @@ se pueden cotejar en `/openapi.json`.
   latencia de arranque. Cloud Run puede generar errores de plataforma con su propio
   formato antes de que la solicitud llegue a la API.
 - La aplicación lee `MAX_FILE_BYTES`, `MAX_BODY_BYTES`, `MAX_ROWS`, `MAX_ASSETS`,
-  `RECEIVE_TIMEOUT_SECONDS` y `WORK_TIMEOUT_SECONDS`. Los valores iniciales son
-  4 MiB, 5 MiB, 10 000 filas, 64 activos, 10 s y 5 s, respectivamente.
+  `RECEIVE_TIMEOUT_SECONDS`, `WORK_TIMEOUT_SECONDS` y
+  `WORKER_STARTUP_TIMEOUT_SECONDS`. Los valores iniciales son 4 MiB, 5 MiB,
+  10 000 filas, 64 activos, 10 s, 5 s y 25 s, respectivamente. La primera
+  optimización inicia un proceso aislado y carga las dependencias científicas.
+  Las solicitudes posteriores reutilizan ese proceso de forma secuencial.
+  El servicio destruye el proceso si vence el plazo de trabajo y lo vuelve
+  a iniciar en la siguiente solicitud.
 
 ## Publicación y reversión
 

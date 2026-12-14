@@ -12,6 +12,7 @@ from portfolio_optimizer.api.errors import service_error, unexpected_error
 from portfolio_optimizer.api.routes import router
 from portfolio_optimizer.application.errors import ServiceError
 from portfolio_optimizer.infrastructure.config import Settings
+from portfolio_optimizer.infrastructure.execution import OptimizationWorker
 
 
 def create_app(settings: Settings | None = None) -> ASGIApp:
@@ -21,7 +22,12 @@ def create_app(settings: Settings | None = None) -> ASGIApp:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.settings = configuration
         app.state.slot = asyncio.Lock()
-        yield
+        worker = OptimizationWorker(configuration)
+        app.state.worker = worker
+        try:
+            yield
+        finally:
+            await worker.close(graceful=True)
 
     application = FastAPI(
         title="Portfolio Optimizer",
