@@ -1,0 +1,20 @@
+---
+interface Props {
+  docs: string;
+  repository?: string;
+}
+const { docs, repository } = Astro.props;
+---
+
+<footer class="technical-links">
+  <nav aria-label="Recursos técnicos">
+    <a class="download" href={docs}>
+      Documentación de la API
+    </a>
+    {repository && (
+      <a class="download" href={repository}>
+        Repositorio de código fuente
+      </a>
+    )}
+  </nav>
+</footer>

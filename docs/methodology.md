@@ -10,6 +10,11 @@ usa todas las observaciones completas compartidas por los activos y el
 denominador T−1. Ambas magnitudes se anualizan por 252. Para un vector de pesos
 w, el retorno esperado es el producto de w con la media anual. La varianza es
 la forma cuadrática de la covarianza anual y la volatilidad es su raíz cuadrada.
+El retorno anual es una estimación aritmética. Los pesos, los retornos y la
+volatilidad se expresan en decimal y la varianza en unidades de retorno al cuadrado.
+Para verificar la respuesta sin estimar una matriz, calcula el retorno diario de
+la cartera como la suma de los retornos de cada activo multiplicados por su peso.
+Multiplica la media diaria por 252 y la desviación estándar muestral por √252.
 
 La API maximiza el retorno esperado con inversión completa y pesos en
 [0, max_weight]. El parámetro risk_level limita la volatilidad anualizada

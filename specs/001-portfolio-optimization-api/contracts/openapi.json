@@ -258,6 +258,7 @@
                   ],
                   "properties": {
                     "status": {
+                      "type": "string",
                       "const": "ok"
                     }
                   },

@@ -4,7 +4,7 @@ from typing import Any
 from fastapi import APIRouter, Request
 
 from portfolio_optimizer.api.multipart import receive_upload
-from portfolio_optimizer.api.schemas import ErrorResponse, OptimizationResult
+from portfolio_optimizer.api.schemas import ErrorResponse, HealthResponse, OptimizationResult
 from portfolio_optimizer.application.errors import resource_limit
 from portfolio_optimizer.application.validation import parse_parameters
 from portfolio_optimizer.infrastructure.config import Settings
@@ -25,8 +25,20 @@ ERRORS: dict[int | str, dict[str, Any]] = {
     "/optimize-portfolio",
     operation_id="optimizePortfolio",
     summary="Optimizar una cartera",
+    description="Maximiza el retorno esperado bajo los topes de volatilidad anualizada "
+    "y peso por activo.",
     response_model=OptimizationResult,
-    responses=ERRORS,
+    responses={
+        200: {
+            "description": "Optimización verificada.",
+            "content": {
+                "application/json": {
+                    "example": {"optimal_portfolio": {"ASSET_A": 0.5, "ASSET_B": 0.5}}
+                }
+            },
+        },
+        **ERRORS,
+    },
     openapi_extra={
         "requestBody": {
             "required": True,
@@ -40,12 +52,12 @@ ERRORS: dict[int | str, dict[str, Any]] = {
                             "file": {
                                 "type": "string",
                                 "format": "binary",
-                                "description": "CSV de retornos diarios decimales.",
+                                "description": "CSV UTF-8 con fechas ISO y retornos diarios decimales.",
                             },
                             "risk_level": {
                                 "type": "number",
                                 "minimum": 0,
-                                "description": "Volatilidad anualizada máxima en decimal.",
+                                "description": "Volatilidad anualizada máxima en decimal. 0.15 equivale a 15 %.",
                             },
                             "max_weight": {
                                 "type": "number",
@@ -70,3 +82,13 @@ async def optimize_portfolio(request: Request) -> OptimizationResult:
         parse_parameters(upload.risk, upload.cap)
         weights = await run_optimization(upload.file, upload.risk, upload.cap, settings)
     return OptimizationResult(optimal_portfolio=weights)
+
+
+@router.get(
+    "/health",
+    operation_id="getHealth",
+    summary="Comprobar la salud del servicio",
+    response_description="Servicio disponible.",
+)
+async def health() -> HealthResponse:
+    return HealthResponse(status="ok")

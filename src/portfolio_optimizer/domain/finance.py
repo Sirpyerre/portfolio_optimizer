@@ -41,6 +41,15 @@ def estimate(returns: Matrix) -> Estimates:
 
 
 def metrics(estimates: Estimates, weights: Vector) -> tuple[float, float]:
+    count = len(estimates.mean)
+    if (
+        weights.shape != (count,)
+        or estimates.covariance.shape != (count, count)
+        or estimates.factor.ndim != 2
+        or estimates.factor.shape[1] != count
+        or not np.isfinite(weights).all()
+    ):
+        raise NumericalFailure
     revenue = float(estimates.mean @ weights)
     variance = float(weights @ estimates.covariance @ weights)
     scale = float(np.max(np.abs(estimates.covariance)))

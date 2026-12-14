@@ -78,3 +78,6 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 .pnpm-debug.log*
+
+# Generated dashboard example
+/frontend/public/examples/assessment_like_returns.csv

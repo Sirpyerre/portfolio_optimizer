@@ -1,0 +1,15 @@
+# Metodología y límites numéricos
+
+El backend maximiza `μᵀw` sujeto a `1ᵀw = 1`, `0 ≤ wᵢ ≤ max_weight` y `√(wᵀΣw) ≤ risk_level`. Las medias y la covarianza muestral se anualizan con 252 observaciones diarias. El objetivo es lineal y el límite de varianza es cuadrático convexo cuando Σ es semidefinida positiva. Los retornos históricos alimentan la estimación. El navegador presenta y exporta pesos y comunica límites, sin calcular medias, covarianza, retornos esperados, volatilidad, varianza u objetivo. [Metodología del servicio](../../docs/methodology.md) · [RM-001–RM-007](../001-portfolio-optimization-api/spec.md).
+
+## Solver y riesgo cero
+
+Con `Σ = GᵀG`, Clarabel resuelve el límite como `‖Gw‖₂ ≤ L`. Con `L = 0`, usar `Gw = 0` como igualdad lineal y resolver el problema de objetivo lineal con el presupuesto y las cotas; verificar el residuo y la volatilidad sobre la covarianza original. Una matriz nula hace redundante la restricción de riesgo. Una covarianza singular puede admitir un núcleo con carteras factibles. La prueba debe distinguirlo del caso con riesgo mínimo estrictamente positivo.
+
+SLSQP admite la formulación cuadrática con gradientes analíticos y podría producir buenos candidatos en instancias bien escaladas con `L > 0`. Su `ftol` controla varias condiciones conjuntamente y sus multiplicadores corresponden a la aproximación QP. Ni la terminación ni esos multiplicadores certifican por sí solos factibilidad y óptimo del problema original. En el caso cero, el gradiente de `wᵀΣw` se anula donde la restricción es factible, lo que degenera la representación cuadrática para SQP. Un LP dedicado en ese caso sería posible, pero conservar Clarabel y su verificación evita una segunda ruta de certificación. [SciPy SLSQP](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-slsqp.html) · [Clarabel](https://clarabel.org/stable/api_settings/) · [ADR D-02 del backend](../001-portfolio-optimization-api/research.md#d-02--maximización-de-retorno-con-límite-de-volatilidad).
+
+## Convergencia y tolerancias aplicables
+
+La política de referencia del backend exige terminación aceptada, pesos factibles y verificación independiente de riesgo y cota de optimalidad. La configuración de referencia usa hasta 200 iteraciones, tolerancias estrictas del solver de 1e-9 y el tiempo restante del ejecutor aislado. Peso y suma usan 1e-9 absoluto. Riesgo usa `1e-10 + 1e-8 × max(límite, volatilidad)`. La brecha de objetivo usa `1e-9 + 1e-8 × max(|cota|, |retorno|)`. Las reglas de PSD, simetría y varianza cercana a cero están documentadas en D-02. Comparar contra la revisión candidata del backend durante la validación. Un fallo de certificación produce error controlado.
+
+El aviso del formulario usa el producto decimal exacto del recuento conocido por el tope, conforme a la comprobación previa vigente. El indicador de tabla usa la tolerancia de peso de 1e-9 sobre los pesos originales y el tope de la solicitud. Los valores visuales redondeados quedan excluidos de comparaciones, totales y orden. Ni un tope cumplido ni un total cercano a 100 % certifican riesgo u optimalidad en el cliente.

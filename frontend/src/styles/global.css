@@ -1,0 +1,277 @@
+@import 'tailwindcss';
+
+:root {
+  color: #172921;
+  background: #f3f6f4;
+  font-family: system-ui, sans-serif;
+  --muted: #4f635a;
+  --accent: #0d5a52;
+  --line: #cbd7cf;
+}
+body {
+  margin: 0;
+  min-width: 0;
+}
+.shell {
+  width: min(1160px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+.site-header {
+  padding: 1.05rem 0;
+  background: #143b32;
+  color: white;
+  font-weight: 700;
+}
+main {
+  padding-bottom: 3rem;
+}
+.intro {
+  padding: clamp(2.1rem, 6vw, 4.1rem) 0 1.6rem;
+}
+h1 {
+  font-size: clamp(2rem, 5vw, 3.35rem);
+  font-weight: 720;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+}
+h2 {
+  font-size: 1.24rem;
+  font-weight: 700;
+}
+h3,
+figcaption {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+p,
+.file-info {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.intro p {
+  max-width: 63ch;
+  margin-top: 0.75rem;
+}
+.configuration,
+.chart-grid,
+.summary-grid,
+.parameter-grid {
+  display: grid;
+  gap: 1rem;
+}
+.configuration {
+  align-items: start;
+}
+.panel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: white;
+  padding: clamp(0.95rem, 2.5vw, 1.5rem);
+}
+.field {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1.05rem;
+  min-width: 0;
+}
+.field label,
+summary {
+  font-weight: 650;
+}
+.field p,
+.guide p,
+.table-panel p,
+.chart p {
+  font-size: 0.88rem;
+}
+.dropzone {
+  border: 1px dashed #6e9080;
+  border-radius: 0.6rem;
+  background: #f3f8f5;
+  padding: 0.85rem;
+  min-width: 0;
+}
+.dropzone input {
+  width: 100%;
+}
+.dropzone input::file-selector-button {
+  padding: 0.45rem 0.65rem;
+  color: var(--accent);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  margin-right: 0.5rem;
+}
+.dropzone p {
+  margin-top: 0.45rem;
+}
+.is-dragging {
+  background: #d8efe6;
+}
+.file-info {
+  margin-top: 0.55rem;
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 0.2rem;
+  justify-items: start;
+}
+.text-button,
+.download {
+  color: var(--accent);
+  font-weight: 650;
+  text-decoration: underline;
+}
+input[inputmode] {
+  width: 100%;
+  border: 1px solid #869c8e;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+.input-unit {
+  position: relative;
+}
+.input-unit input {
+  padding-right: 2rem;
+}
+.input-unit span {
+  position: absolute;
+  right: 0.75rem;
+  top: 0.55rem;
+}
+.primary {
+  margin-top: 1.1rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: white;
+  font-weight: 700;
+}
+.primary:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+:focus-visible {
+  outline: 3px solid #087c70;
+  outline-offset: 3px;
+}
+.notice {
+  margin-top: 0.75rem;
+  border-left: 3px solid #92703a;
+  padding: 0.5rem 0.75rem;
+  background: #fbf6eb;
+}
+.error-text,
+.error-text p {
+  color: #922b25;
+}
+.guide > * + *,
+.facts > * + *,
+.results > * + * {
+  margin-top: 0.8rem;
+}
+.guide pre {
+  background: #f2f5f3;
+  overflow: auto;
+  padding: 0.6rem;
+  font-size: 0.76rem;
+}
+.download {
+  display: inline-block;
+}
+.results {
+  margin-top: 2rem;
+}
+.results-title p {
+  margin-top: 0.3rem;
+}
+.summary {
+  display: grid;
+  gap: 0.2rem;
+}
+.summary strong {
+  font-size: 1.65rem;
+  font-variant-numeric: tabular-nums;
+}
+.chart-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.chart figure,
+.chart {
+  margin: 0;
+}
+.bar-scroll {
+  max-height: 330px;
+  overflow: auto;
+}
+.legend-list {
+  max-height: 9rem;
+  overflow: auto;
+  padding-left: 1.2rem;
+  list-style: disc;
+  overflow-wrap: anywhere;
+}
+.table-scroll {
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+thead,
+tfoot {
+  background: #eef4ef;
+}
+dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--line);
+}
+dt {
+  font-weight: 650;
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+dd small {
+  display: block;
+  color: var(--muted);
+}
+@media (min-width: 620px) {
+  .parameter-grid,
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 880px) {
+  .configuration {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .chart-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+.download-actions,
+.technical-links nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+.technical-links {
+  margin-top: 1.5rem;
+}

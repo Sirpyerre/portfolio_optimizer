@@ -1,0 +1,49 @@
+{
+  "name": "portfolio-dashboard",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^24.24.0 || >=26.0.0"
+  },
+  "scripts": {
+    "predev": "node scripts/prepare-example.mjs",
+    "dev": "astro dev",
+    "prebuild": "node scripts/prepare-example.mjs",
+    "build": "astro build",
+    "check": "astro check",
+    "lint": "eslint . && prettier --check .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage && node scripts/check-coverage.mjs",
+    "test:e2e": "playwright test",
+    "postbuild": "node scripts/prepare-headers.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.10",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.5.1",
+    "echarts": "6.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitest/browser": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

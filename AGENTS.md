@@ -1,6 +1,6 @@
 <!-- SPECKIT START -->
 Para el contexto técnico, la estructura y los comandos, consulte el
-[plan de implementación](specs/001-portfolio-optimization-api/plan.md).
+[plan de implementación](specs/002-portfolio-dashboard/plan.md).
 <!-- SPECKIT END -->
 
 ## Constitución del proyecto

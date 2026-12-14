@@ -33,3 +33,45 @@ def test_inconclusive_infeasibility_is_numerical_error(monkeypatch: pytest.Monke
     monkeypatch.setattr(clarabel, "DefaultSolver", lambda *args: fake)
     with pytest.raises(NumericalFailure):
         optimize(estimates, 0, Decimal(".6"), 2)
+
+
+def test_constant_returns_maximize_at_weight_bound() -> None:
+    estimates = estimate(np.array([[0.02, 0.01, 0], [0.02, 0.01, 0]]))
+    weights = optimize(estimates, 0, Decimal(".6"), 2)
+    assert weights == pytest.approx([0.6, 0.4, 0], abs=1e-9)
+
+
+def test_tied_optimum_is_feasible_and_has_expected_value() -> None:
+    estimates = estimate(np.array([[0.02, 0.02, 0], [0.02, 0.02, 0]]))
+    weights = optimize(estimates, 0, Decimal(".75"), 2)
+    assert sum(weights) == pytest.approx(1, abs=1e-9)
+    assert all(0 <= weight <= 0.75 for weight in weights)
+    assert np.dot(weights, [5.04, 5.04, 0]) == pytest.approx(5.04, abs=1e-8)
+
+
+@pytest.mark.parametrize(
+    ("status", "dual", "weights", "error"),
+    [
+        ("AlmostSolved", [0, 0, 0], [1, 0], NumericalFailure),
+        ("MaxTime", [0, 0, 0], [1, 0], TimeoutError),
+        ("Solved", [0, np.nan, 0], [0, 1], NumericalFailure),
+        ("Solved", [-1, 0, 0], [0, 1], NumericalFailure),
+        ("Solved", [0, 0, 0], [0, 1], NumericalFailure),
+        ("Solved", [0, 0, 0], [1.01, -0.01], NumericalFailure),
+        ("PrimalInfeasible", [0, 0, 0], [0, 1], NumericalFailure),
+    ],
+)
+def test_solver_status_and_certificates_are_verified(
+    status, dual, weights, error, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    import clarabel
+
+    estimates = estimate(np.array([[0.02, 0], [0, 0]]))
+    result = SimpleNamespace(status=status, z=[0.0] * 5 + dual, x=weights)
+    monkeypatch.setattr(
+        clarabel, "DefaultSolver", lambda *args: SimpleNamespace(solve=lambda: result)
+    )
+    with pytest.raises(error):
+        optimize(estimates, 1, Decimal(1), 2)

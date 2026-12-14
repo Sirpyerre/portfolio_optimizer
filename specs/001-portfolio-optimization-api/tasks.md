@@ -58,9 +58,9 @@ ceros y notación científica conserva los datos válidos (AC-001, AC-002).
 no se invoca. Enviar cuatro activos con tope 0.25 y exigir cuatro pesos de 0.25.
 Cubrir el tope 1 y parámetros fuera de dominio (AC-005, AC-006).
 
-- [ ] T016 [P] [US3] Probar tope 1, valor cero, valor mayor que 1, no finitos, igualdad exacta y decimal inmediatamente inferior a la frontera en `tests/unit/test_constraints.py` (AC-006, SC-004).
-- [ ] T017 [P] [US3] Probar rechazo HTTP 422 con `infeasible_constraints` antes de acceder al ejecutor y resolución uniforme en el límite cuando el riesgo lo permite en `tests/integration/test_concentration.py` (AC-005, AC-006).
-- [ ] T018 [US3] Completar la integración de las restricciones y su traducción de errores en `src/portfolio_optimizer/application/optimize.py` y `src/portfolio_optimizer/api/errors.py`. Comprobar el peso tope solicitado, el presupuesto y el límite de volatilidad incluso cuando la cartera uniforme es la única candidata (FR-005, RM-004).
+- [X] T016 [P] [US3] Probar tope 1, valor cero, valor mayor que 1, no finitos, igualdad exacta y decimal inmediatamente inferior a la frontera en `tests/unit/test_constraints.py` (AC-006, SC-004).
+- [X] T017 [P] [US3] Probar rechazo HTTP 422 con `infeasible_constraints` antes de invocar el solver y resolución uniforme en el límite cuando el riesgo lo permite en `tests/integration/test_concentration.py` (AC-005, AC-006).
+- [X] T018 [US3] Completar la integración de las restricciones y su traducción de errores en `src/portfolio_optimizer/application/optimize.py` y `src/portfolio_optimizer/api/errors.py`. Comprobar el peso tope solicitado, el presupuesto y el límite de volatilidad incluso cuando la cartera uniforme es la única candidata (FR-005, RM-004).
 
 ## Fase 5 — US-004 · Recibir errores corregibles (P1)
 
@@ -70,10 +70,10 @@ Cubrir el tope 1 y parámetros fuera de dominio (AC-005, AC-006).
 HTTP, código estable, mensaje en español y ausencia de pesos, trazas y datos del CSV.
 Forzar el agotamiento de tiempo y comprobar que no queda trabajo activo (AC-007–AC-009).
 
-- [ ] T019 [P] [US4] Escribir pruebas parametrizadas por categoría de FR-008, precedencia D-03 y ejemplos del contrato en `tests/contract/test_optimization_errors.py`. Incluir campos duplicados, formatos no admitidos, CSV malformado, fechas o activos repetidos, observaciones insuficientes, límite de volatilidad negativo o no finito y `NaN` incluso en toda la primera fila (AC-007, SC-005).
-- [ ] T020 [P] [US4] Probar límites de cuerpo con y sin Content-Length, tamaño de archivo, filas, activos, plazos, liberación del proceso y ausencia de persistencia o datos sensibles en respuestas y logs, en `tests/integration/test_resource_limits.py` y `tests/integration/test_upload_privacy.py` (AC-008, AC-009).
-- [ ] T021 [US4] Completar precedencia de errores, validaciones multipart y CSV y respuestas seguras en `src/portfolio_optimizer/api/multipart.py`, `src/portfolio_optimizer/api/errors.py`, `src/portfolio_optimizer/application/validation.py` y `src/portfolio_optimizer/application/preprocessing.py` hasta pasar T019.
-- [ ] T022 [US4] Verificar y ajustar plazos de recepción y trabajo, terminación y recolección del proceso, control de capacidad y señales operativas sin datos sensibles en `src/portfolio_optimizer/infrastructure/execution.py` y `src/portfolio_optimizer/api/routes.py` hasta pasar T020.
+- [X] T019 [P] [US4] Escribir pruebas parametrizadas por categoría de FR-008, precedencia D-03 y ejemplos del contrato en `tests/contract/test_optimization_errors.py`. Incluir campos duplicados, formatos no admitidos, CSV malformado, fechas o activos repetidos, observaciones insuficientes, límite de volatilidad negativo o no finito y `NaN` incluso en toda la primera fila (AC-007, SC-005).
+- [X] T020 [P] [US4] Probar límites de cuerpo con y sin Content-Length, tamaño de archivo, filas, activos, plazos, liberación del proceso y ausencia de persistencia o datos sensibles en respuestas y logs, en `tests/integration/test_resource_limits.py` y `tests/integration/test_upload_privacy.py` (AC-008, AC-009).
+- [X] T021 [US4] Completar precedencia de errores, validaciones multipart y CSV y respuestas seguras en `src/portfolio_optimizer/api/multipart.py`, `src/portfolio_optimizer/api/errors.py`, `src/portfolio_optimizer/application/validation.py` y `src/portfolio_optimizer/application/preprocessing.py` hasta pasar T019.
+- [X] T022 [US4] Verificar y ajustar plazos de recepción y trabajo, terminación y recolección del proceso, control de capacidad y señales operativas sin datos sensibles en `src/portfolio_optimizer/infrastructure/execution.py` y `src/portfolio_optimizer/api/routes.py` hasta pasar T020.
 
 ## Fase 6 — US-006 · Verificar la corrección matemática (P1)
 
@@ -84,10 +84,10 @@ covarianza singular, varianza cero, fronteras y empates. Forzar terminación inv
 resultado incoherente. Repetir solicitudes equivalentes y verificar la cobertura
 individual (AC-012–AC-015).
 
-- [ ] T023 [P] [US6] Probar estimadores, varianza casi cero, precisión de salida, matrices singulares y resultados no finitos contra cálculos independientes en `tests/unit/test_finance.py` (RM-001, RM-002, RM-005, AC-012).
-- [ ] T024 [P] [US6] Probar en `tests/unit/test_optimization.py` óptimos analíticos, volatilidad cero, pesos en límites, óptimos múltiples, cotas primal-dual y fallos de terminación. Incluir certificados inválidos o inconclusos y comprobar que no se clasifican como inviabilidad. Repetir solicitudes equivalentes en `tests/integration/test_reproducibility.py` (AC-012, AC-013, AC-015, SC-007).
-- [ ] T025 [US6] Cerrar discrepancias de tolerancias, política para residuos, cálculo del objetivo y verificación independiente en `src/portfolio_optimizer/domain/finance.py` y `src/portfolio_optimizer/domain/optimization.py`. Documentar cualquier ajuste justificado y obtener aprobación en `specs/001-portfolio-optimization-api/research.md` (D-02, RM-006, RM-007).
-- [ ] T026 [US6] Confirmar cobertura individual de seis grupos y publicación de ramas con `scripts/check_critical_coverage.py` y `.github/workflows/ci.yml`. Verificar que una medición ausente o inferior al umbral bloquea CI (AC-014, SC-008).
+- [X] T023 [P] [US6] Probar estimadores, varianza casi cero, precisión de salida, matrices singulares y resultados no finitos contra cálculos independientes en `tests/unit/test_finance.py` (RM-001, RM-002, RM-005, AC-012).
+- [X] T024 [P] [US6] Probar en `tests/unit/test_optimization.py` óptimos analíticos, volatilidad cero, pesos en límites, óptimos múltiples, cotas primal-dual y fallos de terminación. Incluir certificados inválidos o inconclusos y comprobar que no se clasifican como inviabilidad. Repetir solicitudes equivalentes en `tests/integration/test_reproducibility.py` (AC-012, AC-013, AC-015, SC-007).
+- [X] T025 [US6] Cerrar discrepancias de tolerancias, política para residuos, cálculo del objetivo y verificación independiente en `src/portfolio_optimizer/domain/finance.py` y `src/portfolio_optimizer/domain/optimization.py`. Documentar cualquier ajuste justificado y obtener aprobación en `specs/001-portfolio-optimization-api/research.md` (D-02, RM-006, RM-007).
+- [X] T026 [US6] Confirmar cobertura individual de seis grupos y publicación de ramas con `scripts/check_critical_coverage.py` y `.github/workflows/ci.yml`. Verificar que una medición ausente o inferior al umbral bloquea CI (AC-014, SC-008).
 
 ## Fase 7 — US-007 · Acceder al servicio desplegado (P1)
 
@@ -97,10 +97,10 @@ individual (AC-012–AC-015).
 probar el flujo interactivo con teclado y enviar el CSV completo sin credenciales.
 Verificar los límites y el estado de los controles de la candidata (AC-016–AC-019).
 
-- [ ] T027 [P] [US7] Probar salud ligera y equivalencia del esquema publicado con el OpenAPI versionado en `tests/contract/test_service_discovery.py` (FR-009, FR-010, AC-017).
-- [ ] T028 [US7] Implementar `GET /health`, `/openapi.json` y `/docs` en `src/portfolio_optimizer/api/routes.py` y `src/portfolio_optimizer/api/main.py`. Verificar que la documentación en español corresponde al contrato y permite ejecutar la carga con teclado (RNF-004).
-- [ ] T029 [P] [US7] Preparar la imagen OCI Linux amd64 no root en `Dockerfile` y `.dockerignore`, fijar la base por digest y excluir caches, archivos privados y datasets del contexto de construcción.
-- [ ] T030 [US7] Preparar controles de imagen, publicación reproducible y configuración de Cloud Run según D-04 en `.github/workflows/release.yml`. Documentar permisos, TLS, cuota de instancias, arranque en frío, salud y procedimiento de reversión en `docs/deployment.md`. Supeditar el despliegue real a T037–T039.
+- [X] T027 [P] [US7] Probar salud ligera y equivalencia del esquema publicado con el OpenAPI versionado en `tests/contract/test_service_discovery.py` (FR-009, FR-010, AC-017).
+- [X] T028 [US7] Implementar `GET /health`, `/openapi.json` y `/docs` en `src/portfolio_optimizer/api/routes.py` y `src/portfolio_optimizer/api/main.py`. Verificar que la documentación en español corresponde al contrato y permite ejecutar la carga con teclado (RNF-004).
+- [X] T029 [P] [US7] Preparar la imagen OCI Linux amd64 no root en `Dockerfile` y `.dockerignore`, fijar la base por digest y excluir caches, archivos privados y datasets del contexto de construcción.
+- [X] T030 [US7] Preparar controles de imagen, publicación reproducible y configuración de Cloud Run según D-04 en `.github/workflows/release.yml`. Documentar permisos, TLS, cuota de instancias, arranque en frío, salud y procedimiento de reversión en `docs/deployment.md`. Supeditar el despliegue real a T037–T039.
 
 ## Fase 8 — US-002 · Limitar el riesgo (P2)
 
@@ -123,14 +123,14 @@ dentro de la tolerancia (AC-003, AC-004).
 a partir de los pesos y los retornos. Consultar unidades, limitaciones de muestra
 pequeña y carácter estimado de los resultados en la documentación (AC-010, AC-011).
 
-- [ ] T033 [P] [US5] Probar la forma exacta del JSON, el activo de peso cero y el recálculo independiente de retorno y volatilidad con los pesos serializados en `tests/contract/test_optimization_metrics.py` (AC-010, SC-006).
-- [ ] T034 [US5] Serializar únicamente `optimal_portfolio` con el identificador original y el peso decimal sin redondeos de presentación en `src/portfolio_optimizer/application/optimize.py` y `src/portfolio_optimizer/api/schemas.py`. Verificar internamente métricas, objetivo, restricciones y consistencia con los pesos publicados (FR-007, RM-005, RM-006).
-- [ ] T035 [US5] Verificar que `docs/methodology.md` y `specs/001-portfolio-optimization-api/contracts/openapi.json` reflejan fórmulas, unidades, límites estadísticos, el carácter estimado de las métricas y el ejemplo de éxito mínimo (FR-010, AC-011).
+- [X] T033 [P] [US5] Probar la forma exacta del JSON, el activo de peso cero y el recálculo independiente de retorno y volatilidad con los pesos serializados en `tests/contract/test_optimization_metrics.py` (AC-010, SC-006).
+- [X] T034 [US5] Serializar únicamente `optimal_portfolio` con el identificador original y el peso decimal sin redondeos de presentación en `src/portfolio_optimizer/application/optimize.py` y `src/portfolio_optimizer/api/schemas.py`. Verificar internamente métricas, objetivo, restricciones y consistencia con los pesos publicados (FR-007, RM-005, RM-006).
+- [X] T035 [US5] Verificar que `docs/methodology.md` y `specs/001-portfolio-optimization-api/contracts/openapi.json` reflejan fórmulas, unidades, límites estadísticos, el carácter estimado de las métricas y el ejemplo de éxito mínimo (FR-010, AC-011).
 
 ## Fase final — Verificación y publicación
 
-- [ ] T036 [P] Consolidar en español requisitos locales, ejecución y validación en `README.md` y `specs/001-portfolio-optimization-api/quickstart.md`. Verificar los comandos en un entorno limpio y comprobar la política de idioma de las superficies modificadas.
-- [ ] T037 [P] Medir tiempo y memoria en el contenedor con `scripts/benchmark_api.py` según D-04/D-05. Verificar p95 de 2 s para 20 cargas calientes de 12 activos por 550 filas, pico de 384 MiB y manejo de excesos. Registrar entorno, revisión y resultados en `docs/release-validation.md` (AC-008, AC-018, SC-010).
+- [X] T036 [P] Consolidar en español requisitos locales, ejecución y validación en `README.md` y `specs/001-portfolio-optimization-api/quickstart.md`. Verificar los comandos en un entorno limpio y comprobar la política de idioma de las superficies modificadas.
+- [X] T037 [P] Medir tiempo y memoria en el contenedor con `scripts/benchmark_api.py` según D-04/D-05. Verificar p95 de 2 s para 20 cargas calientes de 12 activos por 550 filas, pico de 384 MiB y manejo de excesos. Registrar entorno, revisión y resultados en `docs/release-validation.md` (AC-008, AC-018, SC-010).
 - [ ] T038 Registrar resultados de CI, auditorías del lockfile e imagen, aprobaciones y trazabilidad AC/SC en `docs/release-validation.md`. Comprobar disponibilidad del CSV completo y permisos del proyecto Cloud Run antes de publicar (AC-019). Registrar cualquier bloqueo con su evidencia.
 - [ ] T039 Publicar la candidata de `v0.0.1` por digest mediante `.github/workflows/release.yml` tras satisfacer los controles aplicables. Verificar HTTPS, salud, OpenAPI, teclado y optimización con el CSV completo. Comprobar que el único campo raíz es `optimal_portfolio` y recalcular la volatilidad para verificar el límite, y registrar la URL y los resultados en `docs/release-validation.md` (AC-001, AC-016, AC-017, SC-009).
 

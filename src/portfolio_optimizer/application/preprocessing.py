@@ -52,31 +52,35 @@ def prepare_sample(data: bytes, max_rows: int, max_assets: int) -> Sample:
             raise resource_limit(422)
         if any(not asset.strip() for asset in assets):
             raise invalid_csv()
-        if len(set(assets)) != len(assets):
-            raise ServiceError("duplicate_asset", "Usa un ticker único por columna.", 422)
-        observations: dict[date, list[str]] = {}
+        raw_rows = []
         for index, row in enumerate(reader, start=1):
             if index > max_rows:
                 raise resource_limit(422)
             if len(row) != len(header):
                 raise invalid_csv()
-            observed = _observation_date(row[0])
-            if observed in observations:
-                raise ServiceError("duplicate_observation", "Usa una sola fila por fecha.", 422)
-            observations[observed] = row[1:]
+            raw_rows.append(row)
     except csv.Error as exc:
         raise invalid_csv() from exc
+
+    if len(set(assets)) != len(assets):
+        raise ServiceError("duplicate_asset", "Usa un ticker único por columna.", 422)
+    observations: dict[date, list[str]] = {}
+    for row in raw_rows:
+        observed = _observation_date(row[0])
+        if observed in observations:
+            raise ServiceError("duplicate_observation", "Usa una sola fila por fecha.", 422)
+        observations[observed] = row[1:]
 
     rows = [observations[day] for day in sorted(observations)]
     if rows and all(value == "" for value in rows[0]):
         rows = rows[1:]
-    if len(rows) < 2 or len(assets) < 2:
-        raise ServiceError(
-            "insufficient_data", "Incluye al menos dos activos y dos filas completas.", 422
-        )
     if any(not DECIMAL_NUMBER.fullmatch(value) for row in rows for value in row):
         raise InvalidData()
     returns = np.asarray(rows, dtype=np.float64)
     if not np.isfinite(returns).all():
         raise InvalidData()
+    if len(rows) < 2 or len(assets) < 2:
+        raise ServiceError(
+            "insufficient_data", "Incluye al menos dos activos y dos filas completas.", 422
+        )
     return Sample(assets, returns)

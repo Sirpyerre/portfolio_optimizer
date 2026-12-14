@@ -1,16 +1,16 @@
 # Guía de validación — API de optimización de carteras
 
 El flujo local de optimización requiere Python 3.14.11, uv y curl. Ejecute los
-comandos desde la raíz del proyecto. Las comprobaciones de salud, documentación
-pública y despliegue corresponden a US-007.
+comandos desde la raíz del proyecto.
 
 ```bash
 uv sync --locked
-uv run --locked ruff format --check .
-uv run --locked ruff check .
+uv run --locked ruff format --check src tests scripts
+uv run --locked ruff check src tests scripts
 uv run --locked mypy src
-uv run --locked coverage run --branch -m pytest
-uv run --locked coverage combine
+uv run --locked coverage erase
+uv run --locked coverage run -m pytest
+uv run --locked coverage combine --keep
 uv run --locked coverage report --show-missing
 uv run --locked coverage json -o coverage.json
 uv run --locked python scripts/check_critical_coverage.py coverage.json
@@ -34,7 +34,7 @@ curl -isS http://127.0.0.1:8000/optimize-portfolio \
   -F 'risk_level=1.0' -F 'max_weight=0.15'
 ```
 
-- El caso válido devuelve HTTP 200 y únicamente `optimal_portfolio` con 0.5 por activo.
+- El caso válido devuelve HTTP 200 y únicamente `optimal_portfolio` con 0.5 por activo dentro de la tolerancia.
   Como comprobación independiente con el CSV, el retorno es 0.252 y la
   volatilidad es cero dentro de las tolerancias.
 - La segunda solicitud devuelve HTTP 422 y `infeasible_constraints`. Probar además
@@ -48,6 +48,17 @@ curl -isS http://127.0.0.1:8000/optimize-portfolio \
 - Ejecutar la carga y las pruebas de límites de D-04/D-05 en el contenedor.
   Registrar revisión, configuración, límites, latencias y pico de memoria.
   Comprobar que el proceso interrumpido termina realmente y libera capacidad.
+
+```bash
+docker build --platform linux/amd64 --tag portfolio-optimizer:local .
+uv run --locked python scripts/benchmark_api.py --image portfolio-optimizer:local
+```
+
+La medición requiere Docker con cgroup v2. El script arranca un contenedor de
+1 vCPU y 512 MiB, hace una solicitud de calentamiento, mide 20 solicitudes
+de referencia y consulta el pico de memoria del cgroup. También prueba 64 activos
+por 10 000 filas y comprueba el rechazo de excesos. El contenedor de prueba
+se elimina al terminar.
 
 ## Verificación de la revisión pública
 

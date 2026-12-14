@@ -11,6 +11,7 @@ VALID = b"Date,A,B\n2025-01-02,0,0\n2025-01-03,0,0\n"
     ("data", "status", "code"),
     [
         (b"Date,A,A\n", 422, "duplicate_asset"),
+        (b"Date,A,A\n2025-01-01,0\n", 422, "invalid_csv"),
         (b"Date,A,B\n2025-01-02,0,0\n2025-01-02,0,0\n", 422, "duplicate_observation"),
         (b"Date,A,B\n2025-01-02,0,0\n", 422, "insufficient_data"),
         (b"Date,A,B\n2025-01-02,0\n", 422, "invalid_csv"),
@@ -61,3 +62,60 @@ def test_form_validation_and_file_limit() -> None:
     assert missing.status_code == 400
     assert bad_type.status_code == 415
     assert too_large.status_code == 413
+
+
+def test_duplicate_form_field_precedes_parameter_and_csv_validation(client: TestClient) -> None:
+    response = client.post(
+        "/optimize-portfolio",
+        files=[
+            ("file", ("returns.csv", b"bad header")),
+            ("risk_level", (None, "-1")),
+            ("risk_level", (None, "1")),
+            ("max_weight", (None, "0")),
+        ],
+    )
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "invalid_parameters"
+
+
+def test_numeric_validation_precedes_minimum_complete_observations(client: TestClient) -> None:
+    response = client.post(
+        "/optimize-portfolio",
+        files={"file": ("returns.csv", b"Date,A,B\n2025-01-01,,\n2025-01-02,NaN,1\n")},
+        data={"risk_level": "1", "max_weight": "1"},
+    )
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "invalid_numeric_data"
+
+
+def test_detects_invalid_numbers_and_controlled_numerical_failure(client: TestClient) -> None:
+    for token, status, code in [
+        ("9e999", 422, "invalid_numeric_data"),
+        ("1e308", 500, "optimization_failed"),
+    ]:
+        data = f"Date,A,B\n2025-01-01,{token},1\n2025-01-02,0,0\n".encode()
+        response = client.post(
+            "/optimize-portfolio",
+            files={"file": ("returns.csv", data)},
+            data={"risk_level": "1", "max_weight": "1"},
+        )
+        assert response.status_code == status
+        assert response.json()["error"]["code"] == code
+
+
+def test_unexpected_error_has_safe_body(monkeypatch, caplog) -> None:
+    async def crash(*args, **kwargs):
+        raise RuntimeError("private-worker-detail")
+
+    monkeypatch.setattr("portfolio_optimizer.api.routes.run_optimization", crash)
+    with TestClient(create_app(), raise_server_exceptions=False) as client:
+        response = client.post(
+            "/optimize-portfolio",
+            files={"file": ("returns.csv", VALID)},
+            data={"risk_level": "1", "max_weight": "1"},
+        )
+    assert response.status_code == 500
+    assert response.json() == {
+        "error": {"code": "internal_error", "message": "Ocurrió un error inesperado."}
+    }
+    assert "private-worker-detail" not in caplog.text

@@ -18,3 +18,17 @@ def test_sample_covariance_and_independent_portfolio_metrics() -> None:
 def test_invalid_estimates(invalid: np.ndarray) -> None:
     with pytest.raises(NumericalFailure):
         estimate(invalid)
+
+
+def test_singular_covariance_and_cancelling_risk() -> None:
+    estimates = estimate(np.array([[0.01, -0.01], [-0.01, 0.01]]))
+    assert estimates.mean == pytest.approx([0, 0])
+    assert estimates.covariance == pytest.approx(np.array([[0.0504, -0.0504], [-0.0504, 0.0504]]))
+    assert metrics(estimates, np.array([0.5, 0.5])) == pytest.approx((0, 0), abs=1e-14)
+
+
+@pytest.mark.parametrize("weights", [[1.0], [np.inf, 0.0], [[0.5, 0.5]]])
+def test_metrics_reject_invalid_vector(weights) -> None:
+    estimates = estimate(np.zeros((2, 2)))
+    with pytest.raises(NumericalFailure):
+        metrics(estimates, np.asarray(weights))

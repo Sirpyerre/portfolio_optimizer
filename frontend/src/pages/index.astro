@@ -1,0 +1,63 @@
+---
+import { Dashboard } from '../components/Dashboard';
+import '../styles/global.css';
+import { publicUrl } from '../config/public';
+import TechnicalLinks from '../components/TechnicalLinks.astro';
+
+const configured = import.meta.env.PUBLIC_API_BASE_URL;
+const repository = import.meta.env.PUBLIC_REPOSITORY_URL;
+const api = new URL(configured || 'http://127.0.0.1:8000');
+if (
+  api.username ||
+  api.password ||
+  api.search ||
+  api.hash ||
+  api.pathname !== '/' ||
+  (api.protocol !== 'https:' &&
+    !(
+      api.protocol === 'http:' &&
+      ['localhost', '127.0.0.1'].includes(api.hostname)
+    ))
+) {
+  throw new Error(
+    'PUBLIC_API_BASE_URL must be an HTTPS origin or a local HTTP origin.',
+  );
+}
+const useLocalProxy =
+  import.meta.env.DEV && api.origin === 'http://127.0.0.1:8000';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Optimiza una cartera de inversión con retornos históricos y límites de riesgo y concentración."
+    />
+    <title>Optimización de portafolio</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell">Portfolio Optimizer</div>
+    </header>
+    <main class="shell">
+      <div class="intro">
+        <h1>Optimización de portafolio</h1>
+        <p>
+          Carga los retornos históricos y define los límites de volatilidad y
+          peso para obtener una asignación con el modelo de Markowitz.
+        </p>
+      </div>
+      <Dashboard
+        apiBaseUrl={useLocalProxy ? Astro.url.origin : api.origin}
+        client:load
+      />
+      <TechnicalLinks
+        docs={new URL('/docs', api).href}
+        repository={repository ? publicUrl(repository) : undefined}
+      />
+    </main>
+  </body>
+</html>
